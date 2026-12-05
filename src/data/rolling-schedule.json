@@ -1,0 +1,71 @@
+{
+  "seed": "LHASlkjshdfbnJHfblqwsdikeHskfo",
+  "seedAlgorithm": "FNV-1a 32-bit",
+  "seedHash": "bdc39c40",
+  "generatedOn": "2026-12-05",
+  "timezone": "Europe/Berlin",
+  "dateRange": {
+    "startInclusive": "2026-11-05",
+    "endInclusive": "2027-01-05"
+  },
+  "rotation": {
+    "unit": "week",
+    "weekStartsOn": "Monday",
+    "variantCycle": ["A", "B", "C", "D", "E"],
+    "switchEveryWeek": true,
+    "previousWeek": {
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "switch": false,
+      "policy": "Keep the previous week's variant unchanged"
+    }
+  },
+  "variants": {
+    "A": [
+      { "start": "00:00", "end": "06:00", "light": false },
+      { "start": "06:00", "end": "12:00", "light": true },
+      { "start": "12:00", "end": "16:00", "light": false },
+      { "start": "16:00", "end": "22:00", "light": true },
+      { "start": "22:00", "end": "24:00", "light": false }
+    ],
+    "B": [
+      { "start": "00:00", "end": "07:00", "light": false },
+      { "start": "07:00", "end": "13:00", "light": true },
+      { "start": "13:00", "end": "17:00", "light": false },
+      { "start": "17:00", "end": "23:00", "light": true },
+      { "start": "23:00", "end": "24:00", "light": false }
+    ],
+    "C": [
+      { "start": "00:00", "end": "08:00", "light": false },
+      { "start": "08:00", "end": "14:00", "light": true },
+      { "start": "14:00", "end": "18:00", "light": false },
+      { "start": "18:00", "end": "24:00", "light": true }
+    ],
+    "D": [
+      { "start": "00:00", "end": "01:00", "light": true },
+      { "start": "01:00", "end": "09:00", "light": false },
+      { "start": "09:00", "end": "15:00", "light": true },
+      { "start": "15:00", "end": "19:00", "light": false },
+      { "start": "19:00", "end": "24:00", "light": true }
+    ],
+    "E": [
+      { "start": "00:00", "end": "02:00", "light": true },
+      { "start": "02:00", "end": "10:00", "light": false },
+      { "start": "10:00", "end": "16:00", "light": true },
+      { "start": "16:00", "end": "20:00", "light": false },
+      { "start": "20:00", "end": "24:00", "light": true }
+    ]
+  },
+  "weeks": [
+    { "weekStart": "2026-11-02", "weekEnd": "2026-11-08", "dateStart": "2026-11-05", "dateEnd": "2026-11-08", "variant": "E", "switch": true },
+    { "weekStart": "2026-11-09", "weekEnd": "2026-11-15", "dateStart": "2026-11-09", "dateEnd": "2026-11-15", "variant": "A", "switch": true },
+    { "weekStart": "2026-11-16", "weekEnd": "2026-11-22", "dateStart": "2026-11-16", "dateEnd": "2026-11-22", "variant": "B", "switch": true },
+    { "weekStart": "2026-11-23", "weekEnd": "2026-11-29", "dateStart": "2026-11-23", "dateEnd": "2026-11-29", "variant": "B", "switch": false, "inheritsVariantFrom": "2026-11-16" },
+    { "weekStart": "2026-11-30", "weekEnd": "2026-12-06", "dateStart": "2026-11-30", "dateEnd": "2026-12-06", "variant": "C", "switch": true },
+    { "weekStart": "2026-12-07", "weekEnd": "2026-12-13", "dateStart": "2026-12-07", "dateEnd": "2026-12-13", "variant": "D", "switch": true },
+    { "weekStart": "2026-12-14", "weekEnd": "2026-12-20", "dateStart": "2026-12-14", "dateEnd": "2026-12-20", "variant": "E", "switch": true },
+    { "weekStart": "2026-12-21", "weekEnd": "2026-12-27", "dateStart": "2026-12-21", "dateEnd": "2026-12-27", "variant": "A", "switch": true },
+    { "weekStart": "2026-12-28", "weekEnd": "2027-01-03", "dateStart": "2026-12-28", "dateEnd": "2027-01-03", "variant": "B", "switch": true },
+    { "weekStart": "2027-01-04", "weekEnd": "2027-01-10", "dateStart": "2027-01-04", "dateEnd": "2027-01-05", "variant": "C", "switch": true }
+  ]
+}
