@@ -1,0 +1,97 @@
+.queue__card{
+box-sizing: border-box;
+display: flex;
+align-items: center;
+padding: 16px;
+gap: 10px;
+width: 223px;
+height: 115px;
+background: #211C13;
+border: 1px solid #2E2719;
+border-radius: 18px;
+flex: none;
+order: 7;
+align-self: stretch;
+flex-grow: 0;
+
+}
+
+.queue__text{
+
+font-family: 'Arial';
+font-style: normal;
+font-weight: 700;
+font-size: 11px;
+line-height: 14px;
+letter-spacing: 1.2px;
+text-transform: uppercase;
+color: #6E6656;
+flex: none;
+order: 0;
+flex-grow: 0;
+
+}
+
+.queue__queue{
+font-family: 'Arial';
+font-style: normal;
+font-weight: 700;
+font-size: 22px;
+line-height: 29px;
+color: #F5EFE2;
+flex: none;
+order: 0;
+flex-grow: 0;
+}
+
+.queue__city{
+font-family: 'Arial';
+font-style: normal;
+font-weight: 500;
+font-size: 13px;
+line-height: 18px;
+color: #A89F8C;
+flex: none;
+order: 2;
+flex-grow: 0;
+}
+
+.queue__box{
+
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 7px 12px;
+gap: 8px;
+
+width: 100px;
+height: 28px;
+background: #15281B;
+border-radius: 999px;
+flex: none;
+order: 1;
+flex-grow: 0;
+
+}
+.queue__light{
+font-family: 'Arial';
+font-style: normal;
+font-weight: 700;
+font-size: 11px;
+line-height: 14px;
+letter-spacing: 1.2px;
+text-transform: uppercase;
+color: #5BBF7A;
+flex: none;
+order: 1;
+flex-grow: 0;
+}
+
+.queue__led{
+
+width: 8px;
+height: 8px;
+background: #5BBF7A;
+border-radius: 50%;
+
+}
