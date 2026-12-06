@@ -1,0 +1,55 @@
+.sp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.sp-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.sp-badge--ok {
+  background-color: var(--status-ok-bg);
+  color: var(--status-ok-text);
+}
+
+.sp-badge--off {
+  background-color: var(--status-off-bg);
+  color: var(--status-off-text);
+}
+
+.sp-badge--warn {
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+
+.sp-badge--amber {
+  background-color: var(--amber-900);
+  color: var(--amber-300);
+  border-color: var(--border-strong);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+.sp-badge--neutral {
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
