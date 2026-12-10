@@ -1,11 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
-import { router } from '@/router';
+import { router } from './router';
+import { SelectedDayProvider } from './lib/selectedDay';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <SelectedDayProvider>
+      <RouterProvider router={router} />
+    </SelectedDayProvider>
   </StrictMode>,
 );

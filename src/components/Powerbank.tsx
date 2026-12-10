@@ -1,51 +1,109 @@
-export default function PowerbankCard({ capacity, setCapacity, unit, setUnit, capacityWh, hours, minutes, isValid }) {
+// src/components/Powerbank.tsx
+import React from 'react';
+import type { CapacityUnit, Device, OutageWindow, RuntimeResult } from '../utils/energyTypes';
+import { getOutageSummary } from '../utils/energyCalculation';
+
+interface PowerbankProps {
+  capacity: number;
+  onCapacityChange: (value: number) => void;
+  unit: CapacityUnit;
+  onUnitChange: (unit: CapacityUnit) => void;
+  capacityWh: number;
+  runtime: RuntimeResult;
+  devices: Device[];
+  outage?: OutageWindow;
+}
+
+export const Powerbank: React.FC<PowerbankProps> = ({
+  capacity,
+  onCapacityChange,
+  unit,
+  onUnitChange,
+  capacityWh,
+  runtime,
+  devices,
+  outage,
+}) => {
+  const summary = getOutageSummary(devices, runtime, outage);
+
+  const minWh = 18.5;
+  const maxWh = 185;
+  const rawPercent = ((capacityWh - minWh) / (maxWh - minWh)) * 100;
+  const scalePercent = Math.min(Math.max(rawPercent, 0), 100);
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-      <div className="md:col-span-2 bg-[#1a1a1e] p-6 rounded-2xl border border-[#27272a] relative">
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-xs uppercase tracking-wider text-gray-400">Павербанк</span>
-          <div className="flex bg-[#27272a] rounded-lg p-1 text-xs">
-            <button 
-              onClick={() => setUnit('mAh')} 
-              className={`px-3 py-1 rounded-md transition ${unit === 'mAh' ? 'bg-[#facc15] text-black font-semibold' : 'text-gray-400'}`}>
-              mAh
-            </button>
-            <button 
-              onClick={() => setUnit('Wh')} 
-              className={`px-3 py-1 rounded-md transition ${unit === 'Wh' ? 'bg-[#facc15] text-black font-semibold' : 'text-gray-400'}`}>
-              Wh
-            </button>
+    <div className="energy-hero-grid">
+      <div className="powerbank-card">
+        <div>
+          <div className="powerbank-top">
+            <span className="powerbank-label">Павербанк</span>
+            <div className="unit-switcher" role="group" aria-label="Одиниці вимірювання">
+              <button
+                type="button"
+                onClick={() => onUnitChange('mAh')}
+                className={`unit-btn${unit === 'mAh' ? ' active' : ''}`}
+              >
+                mAh
+              </button>
+              <button
+                type="button"
+                onClick={() => onUnitChange('Wh')}
+                className={`unit-btn${unit === 'Wh' ? ' active' : ''}`}
+              >
+                Wh
+              </button>
+            </div>
           </div>
+
+          <div className="powerbank-input-row">
+            <input
+              type="number"
+              min={0}
+              value={capacity || ''}
+              onChange={(e) => onCapacityChange(Number(e.target.value))}
+              aria-label="Ємність павербанка"
+              className="powerbank-input"
+            />
+            <span className="powerbank-unit-text">
+              {unit === 'mAh' ? 'мА·год' : 'Вт·год'}
+            </span>
+          </div>
+
+          <p className="powerbank-wh-note">
+            ≈ {capacityWh.toFixed(0)} Вт·год корисної енергії
+          </p>
         </div>
 
-        <div className="flex items-baseline gap-3 my-2">
-          <input 
-            type="number" 
-            value={capacity} 
-            onChange={(e) => setCapacity(e.target.value)}
-            className="bg-transparent text-4xl font-extrabold text-white outline-none w-48 border-b border-transparent focus:border-[#facc15]"
-          />
-          <span className="text-xl text-gray-400">мА·год</span>
-        </div>
-        <p className="text-sm text-yellow-500 font-medium">≈ {capacityWh.toFixed(0)} Вт·год корисної енергії</p>
-
-        <div className="w-full bg-[#27272a] h-2 rounded-full mt-4 overflow-hidden">
-          <div className="bg-[#facc15] h-full rounded-full" style={{ width: `${Math.min((capacityWh / 200), 100)}%` }}></div>
+        <div>
+          <div className="capacity-scale-track">
+            <div
+              className="capacity-scale-fill"
+              style={{ width: `${scalePercent}%` }}
+            />
+            <span
+              className="capacity-scale-thumb"
+              style={{ left: `${scalePercent}%` }}
+            />
+          </div>
+          <div className="capacity-scale-labels">
+            <span>5 000</span>
+            <span>20 000</span>
+            <span>35 000</span>
+            <span>50 000</span>
+          </div>
         </div>
       </div>
 
-      {/* Блок результату як на макеті D3 */}
-      <div className="bg-[#facc15] text-black p-6 rounded-2xl flex flex-col justify-between">
+      <div className="runtime-card">
         <div>
-          <span className="text-xs uppercase tracking-wider font-bold opacity-75">Вистачить на виключення</span>
-          <div className="text-3xl font-black mt-2">
-            {isValid ? `${hours} год ${minutes} хв` : '0 год'}
+          <span className="runtime-badge" aria-hidden="true">✓</span>
+          <span className="runtime-eyebrow">Вистачить на відключення</span>
+          <div className="runtime-value">
+            {runtime.isValid ? `${runtime.hours} год ${runtime.minutes} хв` : '0 год 0 хв'}
           </div>
         </div>
-        <p className="text-xs font-medium opacity-90 mt-4">
-          Роутер і телефон протримаються все відключення 16:00 – 20:00.
-        </p>
+        <p className="runtime-summary">{summary}</p>
       </div>
     </div>
   );
-}
+};
