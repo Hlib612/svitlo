@@ -1,8 +1,16 @@
-// src/pages/EnergyPage.tsx
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { demoSlots } from '@/lib/demoSchedule';
 import { useSelectedDay } from '@/lib/useSelectedDay';
-import { initialDevices } from '../utils/devices';
+import {
+  createDefaultDevices,
+  createDefaultPowerbankConfig,
+} from '../utils/devices';
+import {
+  loadDevices,
+  loadPowerbankConfig,
+  saveDevices,
+  savePowerbankConfig,
+} from '../utils/energyStorage';
 import type { CapacityUnit, Device } from '../utils/energyTypes';
 import {
   calculateRuntime,
@@ -17,9 +25,16 @@ import '@/styles/energy.css';
 export default function EnergyPage() {
   const [now, setNow] = useState<number>(Date.now);
   const { dayOffset } = useSelectedDay();
-  const [capacity, setCapacity] = useState<number>(20000);
-  const [unit, setUnit] = useState<CapacityUnit>('mAh');
-  const [devices, setDevices] = useState<Device[]>(initialDevices);
+
+  const initialPowerbank = useMemo(() => loadPowerbankConfig(), []);
+  const [capacity, setCapacity] = useState<number>(initialPowerbank.capacity);
+  const [unit, setUnit] = useState<CapacityUnit>(initialPowerbank.unit);
+  const [devices, setDevices] = useState<Device[]>(() => loadDevices());
+
+  const [showAddForm, setShowAddForm] = useState<boolean>(false);
+  const [newName, setNewName] = useState<string>('');
+  const [newPower, setNewPower] = useState<number>(15);
+  const [formError, setFormError] = useState<string>('');
 
   const syncClock = useCallback(() => setNow(Date.now()), []);
 
@@ -39,6 +54,14 @@ export default function EnergyPage() {
     };
   }, [syncClock]);
 
+  useEffect(() => {
+    savePowerbankConfig({ capacity, unit });
+  }, [capacity, unit]);
+
+  useEffect(() => {
+    saveDevices(devices);
+  }, [devices]);
+
   const selectedDate = useMemo(() => {
     const d = new Date(now);
     d.setDate(d.getDate() + dayOffset);
@@ -57,6 +80,56 @@ export default function EnergyPage() {
     setDevices((prev) =>
       prev.map((item) => (item.id === id ? { ...item, active: !item.active } : item))
     );
+  };
+
+  const handlePowerChange = (id: number, power: number) => {
+    setDevices((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, power } : item))
+    );
+  };
+
+  const handleRemoveDevice = (id: number) => {
+    setDevices((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleAddDevice = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedName = newName.trim();
+    if (!trimmedName) {
+      setFormError('Введіть назву приладу.');
+      return;
+    }
+    if (!Number.isFinite(newPower) || newPower <= 0) {
+      setFormError('Вкажіть потужність більше 0 Вт.');
+      return;
+    }
+
+    const nextId =
+      devices.reduce((maxId, item) => (item.id > maxId ? item.id : maxId), 0) + 1;
+
+    const created: Device = {
+      id: nextId,
+      name: trimmedName,
+      power: newPower,
+      active: true,
+    };
+
+    setDevices((prev) => [...prev, created]);
+    setNewName('');
+    setNewPower(15);
+    setFormError('');
+    setShowAddForm(false);
+  };
+
+  const handleResetToDefaults = () => {
+    const defaults = createDefaultPowerbankConfig();
+    setCapacity(defaults.capacity);
+    setUnit(defaults.unit);
+    setDevices(createDefaultDevices());
+    setNewName('');
+    setNewPower(15);
+    setFormError('');
+    setShowAddForm(false);
   };
 
   const capacityWh = useMemo(() => getCapacityInWh(capacity, unit), [capacity, unit]);
@@ -98,7 +171,71 @@ export default function EnergyPage() {
           </p>
           <h1 className="energy-title">Енергія</h1>
         </div>
+
+        <div className="energy-header-actions">
+          <button
+            type="button"
+            onClick={handleResetToDefaults}
+            className="energy-secondary-btn"
+          >
+            Скинути до стандартних
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFormError('');
+              setShowAddForm((prev) => !prev);
+            }}
+            aria-expanded={showAddForm}
+            className="energy-primary-btn"
+          >
+            {showAddForm ? 'Закрити форму' : '+ Додати пристрій'}
+          </button>
+        </div>
       </header>
+
+      {showAddForm && (
+        <form className="add-device-form" onSubmit={handleAddDevice} noValidate>
+          <div className="add-device-fields">
+            <label className="add-device-field">
+              <span>Назва приладу</span>
+              <input
+                type="text"
+                maxLength={50}
+                value={newName}
+                onChange={(e) => {
+                  setNewName(e.target.value);
+                  if (formError) setFormError('');
+                }}
+                placeholder="Наприклад, Монітор або Паяльник"
+                className="add-device-input"
+              />
+            </label>
+
+            <label className="add-device-field add-device-field-power">
+              <span>Потужність (Вт)</span>
+              <input
+                type="number"
+                min={1}
+                max={10000}
+                value={newPower || ''}
+                onChange={(e) => {
+                  setNewPower(Number(e.target.value));
+                  if (formError) setFormError('');
+                }}
+                className="add-device-input"
+              />
+            </label>
+
+            <button type="submit" className="energy-primary-btn add-device-submit">
+              Зберегти
+            </button>
+          </div>
+
+          {formError && <p className="add-device-error">{formError}</p>}
+        </form>
+      )}
 
       <Powerbank
         capacity={capacity}
@@ -129,6 +266,8 @@ export default function EnergyPage() {
             device={device}
             capacityWh={capacityWh}
             onToggle={handleToggleDevice}
+            onPowerChange={handlePowerChange}
+            onRemove={ handleRemoveDevice}
           />
         ))}
       </div>

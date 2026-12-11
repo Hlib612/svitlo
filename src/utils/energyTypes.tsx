@@ -3,14 +3,19 @@ export type CapacityUnit = 'mAh' | 'Wh';
 export interface Device {
   id: number;
   name: string;
-  power: number;
+  power: number; 
   active: boolean;
 }
 
+export interface PowerbankConfig {
+  capacity: number;
+  unit: CapacityUnit;
+}
+
 export interface OutageWindow {
-  startLabel: string;      
-  endLabel: string;       
-  durationMinutes: number; 
+  startLabel: string;
+  endLabel: string;
+  durationMinutes: number;
 }
 
 export interface RuntimeResult {
