@@ -1,0 +1,649 @@
+$bg-main: #0a0906;
+$bg-card: #16140f;
+$bg-card-hover: #1d1a13;
+$border-subtle: rgba(250, 204, 21, 0.14);
+$gold: #eab308;
+$gold-bright: #facc15;
+$text-primary: #f5f5f4;
+$text-muted: #a8a29e;
+
+.desktopWorkspace {
+  min-height: 100vh;
+  background: radial-gradient(
+      circle at 25% -5%,
+      rgba(234, 179, 8, 0.14),
+      transparent 50%
+    ),
+    $bg-main;
+  color: $text-primary;
+  padding: 32px 28px 64px;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(360px, 440px);
+  gap: 28px;
+  align-items: start;
+}
+
+.mainColumn {
+  min-width: 0;
+}
+
+.desktopHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: $text-muted;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.statusTabs {
+  display: flex;
+  gap: 8px;
+}
+
+.statusTab {
+  background: $bg-card;
+  color: $text-muted;
+  border: 1px solid $border-subtle;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &.statusTabActive {
+    background: rgba(234, 179, 8, 0.16);
+    border-color: $gold;
+    color: $gold-bright;
+  }
+}
+
+.tabBadge {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.chipsRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filterPill {
+  background: $bg-card;
+  color: $text-primary;
+  border: 1px solid $border-subtle;
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &.filterPillActive {
+    background: $gold;
+    color: #0b0a07;
+    border-color: $gold;
+  }
+}
+
+.windowBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: $text-muted;
+  margin-bottom: 12px;
+
+  strong {
+    color: $text-primary;
+  }
+}
+
+.greenDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: 18px;
+  padding: 14px 16px;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.2s ease;
+
+  &:hover {
+    background: $bg-card-hover;
+  }
+}
+
+.cardEditing {
+  border-color: $gold;
+}
+
+.cardCompleted {
+  opacity: 0.58;
+
+  .cardTitle {
+    text-decoration: line-through;
+    color: $text-muted;
+  }
+}
+
+.checkCircle {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  border: 2px solid #78716c;
+  background: transparent;
+  color: #0b0a07;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &.checkCircleChecked {
+    background: $gold;
+    border-color: $gold;
+  }
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.cardTopRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.priorityPill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.prio_low {
+  background: rgba(168, 162, 158, 0.14);
+  color: #d6d3d1;
+}
+
+.prio_medium {
+  background: rgba(234, 179, 8, 0.18);
+  color: $gold-bright;
+}
+
+.prio_high {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.cardSubRow {
+  display: flex;
+  gap: 14px;
+  margin-top: 5px;
+  font-size: 13px;
+  color: $text-muted;
+}
+
+.durationInfo,
+.timeInfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cardRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tagPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag_light {
+  background: rgba(234, 179, 8, 0.15);
+  color: $gold-bright;
+}
+
+.tag_internet {
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+}
+
+.tag_none {
+  background: rgba(168, 162, 158, 0.14);
+  color: #d6d3d1;
+}
+
+.cardActions {
+  display: flex;
+  gap: 4px;
+}
+
+.ghostIconBtn {
+  background: transparent;
+  border: none;
+  color: $text-muted;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: $text-primary;
+  }
+}
+
+.dangerIconBtn:hover {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.emptyBox {
+  text-align: center;
+  padding: 48px 24px;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: 20px;
+
+  .emptyGlyph {
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+  }
+
+  p {
+    color: $text-muted;
+    margin: 0 auto 20px;
+    max-width: 380px;
+  }
+
+  .goldSubmitBtn {
+    width: auto;
+    padding: 12px 22px;
+  }
+}
+
+.undoBar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: #242014;
+  border: 1px solid $gold;
+  color: $text-primary;
+  padding: 10px 18px;
+  border-radius: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  z-index: 60;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+
+  button {
+    background: none;
+    border: none;
+    color: $gold-bright;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.sideColumn {
+  position: sticky;
+  top: 24px;
+}
+
+.panelCard {
+  background: #110f0a;
+  border: 1px solid $border-subtle;
+  border-radius: 24px;
+  padding: 22px;
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+}
+
+.cancelEditBtn {
+  background: transparent;
+  border: 1px solid $border-subtle;
+  color: $text-muted;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: $text-primary;
+    border-color: $gold;
+  }
+}
+
+.sheetForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upperLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: $text-muted;
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.customDurationInline {
+  display: flex;
+  gap: 6px;
+}
+
+.miniInput {
+  width: 68px;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: 10px;
+  padding: 6px 8px;
+  color: $text-primary;
+  font-size: 13px;
+}
+
+.miniSelect {
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: 10px;
+  padding: 6px 8px;
+  color: $text-primary;
+  font-size: 13px;
+}
+
+.darkInput {
+  width: 100%;
+  box-sizing: border-box;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: $text-primary;
+  font-size: 15px;
+  outline: none;
+
+  &:focus {
+    border-color: $gold;
+  }
+}
+
+.hasError {
+  border-color: #ef4444 !important;
+}
+
+.errMsg {
+  color: #f87171;
+  font-size: 12px;
+}
+
+.needGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.needTile {
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: 16px;
+  padding: 14px 8px;
+  color: $text-muted;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+
+  &.needTileActive {
+    background: rgba(234, 179, 8, 0.14);
+    border-color: $gold;
+    color: $gold-bright;
+  }
+}
+
+.needIcon {
+  font-size: 18px;
+}
+
+.presetRow,
+.priorityRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.presetPill {
+  flex: 1;
+  min-width: 54px;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: 12px;
+  padding: 9px 10px;
+  color: $text-muted;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.presetPillActive {
+    background: rgba(234, 179, 8, 0.16);
+    border-color: $gold;
+    color: $gold-bright;
+  }
+}
+
+.autoBox {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.autoTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.autoDesc {
+  font-size: 12px;
+  color: $text-muted;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+
+  input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  background: #3f3f46;
+  border-radius: 999px;
+  transition: 0.2s;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+}
+
+.switch input:checked + .slider {
+  background: $gold;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+  background: #0b0a07;
+}
+
+.bestTimeCard {
+  background: radial-gradient(
+    circle at 80% 20%,
+    rgba(234, 179, 8, 0.22),
+    $bg-card 70%
+  );
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+
+.bestTimeLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: $gold-bright;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.bestTimeValue {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.bestTimeSub {
+  font-size: 12px;
+  color: $text-muted;
+  margin-top: 2px;
+}
+
+.goldSubmitBtn {
+  width: 100%;
+  background: $gold;
+  color: #0b0a07;
+  border: none;
+  border-radius: 16px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(234, 179, 8, 0.25);
+
+  &:hover {
+    background: $gold-bright;
+  }
+}
+
+@media (max-width: 960px) {
+  .desktopWorkspace {
+    grid-template-columns: 1fr;
+    padding: 20px 16px 80px;
+  }
+
+  .sideColumn {
+    position: static;
+  }
+}
