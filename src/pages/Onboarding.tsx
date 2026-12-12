@@ -10,7 +10,7 @@ export default function Onboarding() {
   const navigate = useNavigate();
 
   const back = () => {
-    navigate('/#tasks');
+    navigate('/queue');
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
