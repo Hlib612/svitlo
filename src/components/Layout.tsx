@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import Icon from '@/components/ui/Icon';
+import './Layout.css';
 
-function useOnlineStatus(): boolean {
+function useOnlineStatus(onBackOnline?: () => void): boolean {
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
@@ -10,6 +11,7 @@ function useOnlineStatus(): boolean {
   useEffect(() => {
     function handleOnline() {
       setIsOnline(true);
+      onBackOnline?.();
     }
 
     function handleOffline() {
@@ -23,13 +25,16 @@ function useOnlineStatus(): boolean {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, []);
+  }, [onBackOnline]);
 
   return isOnline;
 }
 
 export default function Layout() {
-  const isOnline = useOnlineStatus();
+  const [dismissedOffline, setDismissedOffline] = useState(false);
+  const isOnline = useOnlineStatus(() => setDismissedOffline(false));
+
+  const showOfflineBanner = !isOnline && !dismissedOffline;
 
   return (
     <div className="app-layout">
@@ -86,6 +91,20 @@ export default function Layout() {
           </span>
         )}
       </header>
+
+      {showOfflineBanner && (
+        <div className="offline-banner" role="status" aria-live="polite">
+          <span className="offline-banner__text">Немає з'єднання з мережею</span>
+          <button
+            type="button"
+            className="offline-banner__close"
+            onClick={() => setDismissedOffline(true)}
+            aria-label="Сховати сповіщення про офлайн-режим"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       <main className="main-content">
         <Outlet />
