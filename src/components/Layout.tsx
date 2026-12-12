@@ -1,58 +1,78 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import { SelectedDayProvider } from '@/lib/selectedDay';
+import { useEffect, useState } from 'react';
+import { Outlet } from 'react-router-dom';
+import Icon from '@/components/ui/Icon';
+
+function useOnlineStatus(): boolean {
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true,
+  );
+
+  useEffect(() => {
+    function handleOnline() {
+      setIsOnline(true);
+    }
+
+    function handleOffline() {
+      setIsOnline(false);
+    }
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  return isOnline;
+}
 
 export default function Layout() {
+  const isOnline = useOnlineStatus();
+
   return (
-    <SelectedDayProvider>
-      <div className="app-layout">
-        <header className="site-header">
-          <Link className="brand" to="/#timer">
-            <span className="brand-icon">ϟ</span>Світлоплан
-          </Link>
+    <div className="app-layout">
+      <header className="site-header">
+        <a className="brand" href="/#timer">
+          <span className="brand-icon">
+            <Icon name="zap" size={18} />
+          </span>
+          Світлоплан
+        </a>
+        <nav className="header-nav" aria-label="Основна навігація">
+          <a className="header-nav-link active" href="/#timer">
+            <span aria-hidden="true">◉</span>
+            Таймер
+          </a>
+          <a className="header-nav-link" href="/#tasks">
+            <span aria-hidden="true">▤</span>
+            План справ
+          </a>
+          <a className="header-nav-link" href="/#timer">
+            <span aria-hidden="true">◷</span>
+            Графік
+          </a>
+          <a className="header-nav-link" href="/#tasks">
+            <span aria-hidden="true">☻</span>
+            Мої справи
+          </a>
+        </nav>
 
-          <nav className="header-nav" aria-label="Основна навігація">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `header-nav-link${isActive ? ' active' : ''}`
-              }
-            >
-              <span aria-hidden="true">◉</span>Таймер
-            </NavLink>
-
-            <Link className="header-nav-link" to="/#tasks">
-              <span aria-hidden="true">▤</span>План справ
-            </Link>
-
-            <NavLink
-              to="/queue"
-              className={({ isActive }) =>
-                `header-nav-link${isActive ? ' active' : ''}`
-              }
-            >
-              <span aria-hidden="true">◷</span>Графік
-            </NavLink>
-
-            <NavLink
-              to="/energy"
-              className={({ isActive }) =>
-                `header-nav-link${isActive ? ' active' : ''}`
-              }
-            >
-              <span aria-hidden="true">⚡</span>Енергія
-            </NavLink>
-
-            <Link className="header-nav-link" to="/#tasks">
-              <span aria-hidden="true">☻</span>Мої справи
-            </Link>
-          </nav>
-        </header>
-
-        <main className="main-content">
-          <Outlet />
-        </main>
-      </div>
-    </SelectedDayProvider>
+        {!isOnline && (
+          <span
+            className="offline-indicator"
+            role="status"
+            aria-live="polite"
+            title="Немає з'єднання з інтернетом — дані працюють локально"
+          >
+            Офлайн · локальний режим
+          </span>
+        )}
+      </header>
+      <main className="main-content">
+        <Outlet />
+      </main>
+    </div>
   );
 }
