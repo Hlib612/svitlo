@@ -1,3 +1,5 @@
+import Timeline from '@/features/timeline/Timeline';
+
 export default function QueuePage() {
-  return <h1>Черга відключень</h1>;
+  return <Timeline />;
 }
