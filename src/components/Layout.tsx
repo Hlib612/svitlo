@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import Icon from '@/components/ui/Icon';
 import './Layout.css';
 
@@ -39,29 +39,45 @@ export default function Layout() {
   return (
     <div className="app-layout">
       <header className="site-header">
-        <a className="brand" href="/#timer">
+        <NavLink className="brand" to="/">
           <span className="brand-icon">
             <Icon name="zap" size={18} />
           </span>
           Світлоплан
-        </a>
+        </NavLink>
+
         <nav className="header-nav" aria-label="Основна навігація">
-          <a className="header-nav-link active" href="/#timer">
+          <NavLink
+            to="/timer"
+            className={({ isActive }) => `header-nav-link ${isActive ? 'active' : ''}`}
+          >
             <span aria-hidden="true">◉</span>
             Таймер
-          </a>
-          <a className="header-nav-link" href="/#tasks">
+          </NavLink>
+
+          <NavLink
+            to="/queue"
+            className={({ isActive }) => `header-nav-link ${isActive ? 'active' : ''}`}
+          >
             <span aria-hidden="true">▤</span>
             План справ
-          </a>
-          <a className="header-nav-link" href="/#timer">
+          </NavLink>
+
+          <NavLink
+            to="/schedule"
+            className={({ isActive }) => `header-nav-link ${isActive ? 'active' : ''}`}
+          >
             <span aria-hidden="true">◷</span>
             Графік
-          </a>
-          <a className="header-nav-link" href="/#tasks">
+          </NavLink>
+
+          <NavLink
+            to="/tasks"
+            className={({ isActive }) => `header-nav-link ${isActive ? 'active' : ''}`}
+          >
             <span aria-hidden="true">☻</span>
             Мої справи
-          </a>
+          </NavLink>
         </nav>
 
         {!isOnline && (
