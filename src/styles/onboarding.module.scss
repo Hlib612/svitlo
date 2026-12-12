@@ -52,23 +52,24 @@
   flex: none;
   order: 1;
   flex-grow: 0;
+  color: white;
+
+  &::placeholder{
+    color: white;
+  }
 }
 
 .continue__btn{
-/* Button */
-
-/* Auto layout */
 display: flex;
 flex-direction: row;
 justify-content: center;
 align-items: center;
 padding: 0px 28px;
 gap: 8px;
-
 width: 342px;
 height: 56px;
-
 background: #D4A017;
+color: black;
 border: none;
 box-shadow: 0px 8px 32px rgba(212, 161, 23, 0.35);
 border-radius: 999px;
@@ -76,6 +77,24 @@ flex: none;
 order: 6;
 align-self: stretch;
 flex-grow: 0;
+transition: background 1s cubic-bezier(0.075, 0.82, 0.165, 1), box-shadow 1s cubic-bezier(0.075, 0.82, 0.165, 1);
+
+&:hover{
+    background: #f4b006;
+box-shadow: 0px 8px 32px rgba(212, 161, 23, 0.35);
+}
+}
+
+.skip__btn{
+    @extend .continue__btn;
+    background:  #E0614A;
+    box-shadow: 0px 8px 32px rgba(212, 23, 23, 0.35);
+    transition: background 1s cubic-bezier(0.075, 0.82, 0.165, 1), box-shadow 1s cubic-bezier(0.075, 0.82, 0.165, 1);
+
+&:hover{
+    background: #ef5034;
+box-shadow: 0px 8px 32px rgba(238, 10, 10, 0.35);
+}
 }
 
 .btn{
@@ -93,8 +112,18 @@ border-radius: 14px;
 flex: none;
 order: 2;
 flex-grow: 0;
+transition: background 1s cubic-bezier(0.075, 0.82, 0.165, 1), box-shadow 1s cubic-bezier(0.075, 0.82, 0.165, 1);
 
+&:hover{
+    background: #D4A017;
+box-shadow: 0px 8px 32px rgba(212, 161, 23, 0.35);
+}
+}
 
+.btn__selected{
+        @extend .btn;
+background: #D4A017;
+box-shadow: 0px 8px 32px rgba(212, 161, 23, 0.35);
 }
 
 .list{
@@ -103,3 +132,16 @@ flex-grow: 0;
     flex-wrap: wrap;
     gap: 8px;
 }
+
+.btn__container{
+    display: flex;
+    flex-wrap:wrap;
+    gap: 10px;
+}
+
+// .back{
+//     display: none;
+//     width: 463px;
+//     height: 245px;
+//     border-radius: 20px;
+// }

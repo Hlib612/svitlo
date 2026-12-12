@@ -1,0 +1,20 @@
+{
+  "name": "Світлоплан",
+  "short_name": "Світлоплан",
+  "description": "Планування справ і відстеження графіків світла",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#10110e",
+  "theme_color": "#10110e",
+  "lang": "uk-UA",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

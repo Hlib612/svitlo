@@ -1,0 +1,143 @@
+.tl {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 8px 0 32px;
+  color: var(--text);
+}
+.tl button { font: inherit; }
+.tl button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Шапка й перемикач ---------- */
+.tl__header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 14px;
+}
+.tl__title { margin: 0; font-size: 1.75rem; line-height: 1.1; }
+.tl__sub { margin: 4px 0 0; color: var(--muted); font-size: 0.875rem; text-transform: capitalize; }
+
+.tl-toggle {
+  display: inline-flex; padding: 3px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+}
+.tl-toggle__btn {
+  border: 0; background: transparent; color: var(--muted);
+  font-weight: 600; font-size: 0.875rem; padding: 8px 18px;
+  border-radius: 999px; cursor: pointer;
+}
+.tl-toggle__btn.is-active { background: var(--gold); color: #14110a; }
+
+/* ---------- Легенда ---------- */
+.tl-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--muted); }
+.tl-legend__item { display: inline-flex; align-items: center; gap: 6px; }
+.tl-legend__dot { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+
+.tl-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+
+/* ---------- Слоти ---------- */
+.tl-slot--on { --c: var(--on); }
+.tl-slot--off { --c: var(--off); }
+.tl-slot--maybe { --c: var(--maybe); }
+
+.tl-slot {
+  position: absolute; left: 0; right: 0; overflow: hidden;
+  border-left: 3px solid var(--c); border-radius: 6px;
+  background-color: color-mix(in srgb, var(--c) 12%, transparent);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.tl-slot--maybe {
+  background-image: repeating-linear-gradient(
+    135deg, transparent 0 8px, color-mix(in srgb, var(--c) 16%, transparent) 8px 16px
+  );
+}
+.tl-slot--day { padding: 8px 10px; font-size: 0.75rem; }
+.tl-slot--week { left: 2px; right: 2px; padding: 4px; font-size: 0.6875rem; }
+.tl-slot__status { font-weight: 700; color: var(--c); }
+.tl-slot__time { color: var(--muted); font-family: var(--font-mono); }
+
+/* ---------- Денний вигляд ---------- */
+.tl-toolbar { display: flex; justify-content: flex-end; padding: 8px 12px 0; }
+.tl-link-btn { background: none; border: 0; color: var(--gold); cursor: pointer; font-size: 0.8125rem; padding: 4px 6px; }
+.tl-scroll { max-height: min(72vh, 680px); overflow-y: auto; position: relative; }
+.tl-track { position: relative; }
+.tl-hour { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--border); }
+.tl-hour span { position: absolute; top: 6px; left: 12px; font: 500 0.75rem var(--font-mono); color: var(--muted); }
+.tl-lane { position: absolute; top: 0; bottom: 0; left: 68px; right: 12px; }
+
+/* ---------- Картки справ ---------- */
+.tl-task {
+  position: absolute; z-index: 2; display: flex; align-items: center; gap: 8px;
+  text-align: left; color: var(--text); cursor: pointer; overflow: hidden;
+  background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 10px; padding: 4px 10px; box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+}
+.tl-task:hover { border-color: var(--gold); }
+.tl-task--day { left: 42%; right: 0; }
+.tl-task--week { left: 4px; right: 4px; padding: 2px 6px; gap: 4px; border-radius: 6px; }
+.tl-task__check {
+  flex: none; display: grid; place-items: center; width: 16px; height: 16px;
+  border: 1.5px solid var(--gold); border-radius: 50%;
+}
+.tl-task--week .tl-task__check { display: none; }
+.tl-task.is-done .tl-task__check { background: var(--gold); color: #14110a; }
+.tl-task.is-done { opacity: 0.6; }
+.tl-task.is-done .tl-task__title { text-decoration: line-through; }
+.tl-task__body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.tl-task__title { font-size: 0.8125rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-task--week .tl-task__title { font-size: 0.6875rem; }
+.tl-task__meta { display: inline-flex; align-items: center; gap: 4px; font-size: 0.6875rem; color: var(--muted); }
+.tl-task__need {
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.6875rem; color: var(--gold); background: var(--gold-soft);
+  padding: 2px 8px; border-radius: 999px;
+}
+
+/* ---------- Поточний час ---------- */
+.tl-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--gold); z-index: 3; pointer-events: none; }
+.tl-now__time {
+  position: absolute; top: -10px; left: 8px; padding: 1px 6px; border-radius: 6px;
+  background: var(--gold); color: #14110a; font: 700 0.6875rem var(--font-mono);
+}
+
+/* ---------- Тижневий вигляд ---------- */
+.tlw-scroll { overflow: auto; max-height: min(72vh, 720px); -webkit-overflow-scrolling: touch; }
+.tlw-grid { display: grid; grid-template-columns: 44px repeat(7, minmax(84px, 1fr)); min-width: 640px; }
+.tlw-corner, .tlw-head { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); }
+.tlw-corner { left: 0; z-index: 6; }
+.tlw-head { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 0.75rem; color: var(--muted); }
+.tlw-head b { font-size: 1rem; color: var(--text); min-width: 26px; text-align: center; padding: 1px 6px; border-radius: 999px; }
+.tlw-head.is-today b { background: var(--gold); color: #14110a; }
+.tlw-hours { position: sticky; left: 0; z-index: 4; background: var(--surface); }
+.tlw-hours span { position: absolute; right: 6px; font: 500 0.625rem var(--font-mono); color: var(--muted); transform: translateY(3px); }
+.tlw-col {
+  position: relative; border-left: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    to bottom, transparent 0, transparent calc(var(--hour) - 1px),
+    var(--border) calc(var(--hour) - 1px), var(--border) var(--hour)
+  );
+}
+
+/* ---------- Підказки й порожні стани ---------- */
+.tl-note { margin: 12px 12px 0; padding: 10px 14px; border-radius: 10px; font-size: 0.8125rem; color: var(--muted); background: var(--surface-2); border: 1px dashed var(--border); }
+.tl-note--warn { color: var(--maybe); border-color: color-mix(in srgb, var(--maybe) 50%, transparent); }
+.tl-empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+.tl-empty__title { margin: 0 0 6px; color: var(--text); font-weight: 700; font-size: 1.0625rem; }
+.tl-empty__hint { margin: 0; font-size: 0.875rem; }
+
+/* ---------- Модальне вікно справи ---------- */
+.tl-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 65%); }
+.tl-modal__panel { position: relative; width: min(100%, 380px); padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.tl-modal__title { margin: 0 32px 14px 0; font-size: 1.25rem; }
+.tl-modal__list { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 0.875rem; }
+.tl-modal__list li { display: flex; align-items: center; gap: 8px; }
+.tl-modal__close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; color: var(--muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.tl-btn { width: 100%; padding: 12px; font-weight: 700; color: #14110a; background: var(--gold); border: 0; border-radius: 12px; cursor: pointer; }
+
+/* ---------- Мобільна адаптація ---------- */
+@media (max-width: 640px) {
+  .tl__title { font-size: 1.4rem; }
+  .tl-lane { left: 56px; right: 8px; }
+  .tl-hour span { left: 8px; }
+  .tl-task--day { left: 38%; }
+  .tl-task__need-label { display: none; }
+  .tl-slot--day { padding: 6px 8px; }
+}
