@@ -825,3 +825,17 @@ a {
 .track-segment.is-dark {
   background: #514a39;
 }
+
+.offline-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--yellow, #f6c032);
+  background: rgba(246, 192, 50, 0.12);
+  border: 1px solid rgba(246, 192, 50, 0.35);
+  white-space: nowrap;
+}
