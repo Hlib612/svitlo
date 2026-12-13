@@ -1,0 +1,121 @@
+/* Figma: Timeline/Hour (On / Off / Maybe) */
+.hour {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+.hour--on {
+  background: var(--amber-500);
+}
+
+.hour--off {
+  background: var(--bg-off);
+  border: 1px solid var(--border-default);
+}
+
+.hour--maybe {
+  background: var(--amber-700);
+}
+
+.hour--none {
+  background: transparent;
+  border: 1px dashed var(--border-default);
+}
+
+/* ---------- День ---------- */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.timeline__hours {
+  position: relative;
+  display: flex;
+  gap: 9px;
+}
+
+.timeline__now {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--text-primary);
+  box-shadow: 0 0 0 3px var(--bg-surface);
+}
+
+.timeline__labels {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ---------- Тиждень ---------- */
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.week__row,
+.week__labels {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.week__day {
+  color: var(--text-secondary);
+}
+
+.week__row.is-today .week__day {
+  color: var(--amber-300);
+  font-weight: 700;
+}
+
+.week__hours {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  height: 22px;
+}
+
+.week__hours .hour {
+  border-radius: 3px;
+}
+
+.week__hours .timeline__now {
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+}
+
+.week__labels > div {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+/* ---------- Легенда ---------- */
+.legend {
+  display: flex;
+  gap: 14px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}

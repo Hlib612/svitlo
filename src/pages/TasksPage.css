@@ -1,0 +1,156 @@
+/* Figma: D2 · Справи */
+
+.tasks-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.tasks-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tasks-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tasks-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tasks-group__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.tasks-group__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tasks-group__dot.is-on {
+  background: var(--status-on);
+}
+
+.tasks-group__dot.is-off {
+  background: var(--status-off);
+}
+
+.tasks-group__dot.is-muted {
+  background: var(--text-muted);
+}
+
+.tasks-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+}
+
+/* ---------- Нова справа ---------- */
+.new-task {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex-shrink: 0;
+  width: 400px;
+  padding: 28px;
+}
+
+.new-task__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.new-task__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.new-task__group legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.new-task__tiles,
+.new-task__durations {
+  display: flex;
+  gap: 10px;
+}
+
+.new-task__durations {
+  gap: 8px;
+}
+
+.duration-chip {
+  flex: 1 0 0;
+  min-width: 0;
+  padding: 11px 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  transition: border-color 0.15s ease;
+}
+
+.duration-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.duration-chip.is-active {
+  background: var(--amber-500);
+  border-color: var(--amber-500);
+  color: var(--text-on-amber);
+}
+
+.best-time {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: var(--radius-tile);
+  background: var(--amber-900);
+  border: 1px solid var(--amber-700);
+}
+
+.best-time__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--amber-300);
+}
+
+.best-time__value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--text-primary);
+}
+
+@media (max-width: 1240px) {
+  .new-task {
+    width: 360px;
+  }
+}

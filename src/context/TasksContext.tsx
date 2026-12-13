@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- провайдер і хук контексту в одному файлі */
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import type { Task, TaskFormInput } from '../types/task';
 

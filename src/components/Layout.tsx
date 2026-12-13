@@ -1,113 +1,98 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
-import '@/features/dashboard/dashboard.css';
-import { BoltIcon, NavIcon, type NavIconName } from '@/features/dashboard/icons';
-import SidebarQueueCard from '@/features/dashboard/SidebarQueueCard';
+import { Navigate, NavLink, Outlet } from 'react-router-dom';
+import { Icon, StatusChip, type IconName } from '@/components/ui';
+import { useSettings } from '@/lib/settings';
+import { useNow } from '@/lib/useNow';
+import { getPowerState } from '@/lib/power';
+import { useOutageReminder } from '@/lib/useOutageReminder';
+import './Layout.css';
 
 interface NavItem {
-  /** Шлях маршруту. null — сторінки ще немає, пункт буде неактивним */
-  to: string | null;
+  to: string;
   label: string;
-  icon: NavIconName;
-  /** Показувати в нижній панелі на мобільних (як у макеті) */
-  mobile: boolean;
+  icon: IconName;
 }
 
-// TODO: звір шляхи з src/router/index.tsx. Для пунктів без сторінки лиши to: null
 const NAV: NavItem[] = [
-  { to: '/homepage', label: 'Головна', icon: 'home', mobile: true },
-  { to: '/queue', label: 'Справи', icon: 'list', mobile: true },
-  { to: '/energy', label: 'Енергія', icon: 'energy', mobile: true },
-  { to: null, label: 'Підготуйся', icon: 'check', mobile: false },
-  { to: null, label: 'Налаштування', icon: 'sliders', mobile: true },
+  { to: '/home', label: 'Головна', icon: 'home' },
+  { to: '/tasks', label: 'Справи', icon: 'tasks' },
+  { to: '/energy', label: 'Енергія', icon: 'battery' },
+  { to: '/prepare', label: 'Підготуйся', icon: 'check' },
+  { to: '/settings', label: 'Налаштування', icon: 'settings' },
 ];
 
-function useOnlineStatus(): boolean {
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine : true,
-  );
-
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
     };
   }, []);
+  return online;
+}
 
-  return isOnline;
+function QueueCard() {
+  const { settings } = useSettings();
+  const now = useNow(30_000);
+  const { on } = getPowerState(now);
+  return (
+    <NavLink to="/settings" className="sidebar__queue" title="Змінити чергу">
+      <span className="t-caps c-muted">Ваша черга</span>
+      <span className="sidebar__queue-row">
+        <strong>{settings.queue}</strong>
+        <StatusChip on={on} />
+      </span>
+      <span className="t-caption c-secondary">{settings.city}</span>
+    </NavLink>
+  );
 }
 
 export default function Layout() {
-  const isOnline = useOnlineStatus();
+  const { settings } = useSettings();
+  const online = useOnline();
+  useOutageReminder();
+
+  if (!settings.onboarded) return <Navigate to="/onboarding" replace />;
 
   return (
     <div className="shell">
-      <aside className="shell__sidebar">
-        <NavLink className="shell__brand" to="/">
-          <span className="shell__brand-icon">
-            <BoltIcon size={18} />
+      <aside className="sidebar">
+        <NavLink to="/" className="sidebar__logo" aria-label="Світлоплан — на головну сторінку сайту">
+          <span className="logo-mark">
+            <Icon name="zap" size={22} />
           </span>
-          Світлоплан
+          <span className="logo-text">Світлоплан</span>
         </NavLink>
 
-        <nav className="shell__nav" aria-label="Основна навігація">
-          {NAV.map((item) =>
-            item.to ? (
-              <NavLink
-                key={item.label}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) => `shell__link${isActive ? ' is-active' : ''}`}
-              >
-                <NavIcon name={item.icon} />
-                {item.label}
-                <i className="shell__link-dot" />
-              </NavLink>
-            ) : (
-              <span key={item.label} className="shell__link is-disabled" aria-disabled="true" title="Скоро">
-                <NavIcon name={item.icon} />
-                {item.label}
-              </span>
-            ),
-          )}
+        <nav className="sidebar__nav" aria-label="Основна навігація">
+          {NAV.map((item) => (
+            <NavLink key={item.to} to={item.to} className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
+              <Icon name={item.icon} size={20} />
+              <span>{item.label}</span>
+              <i className="nav-link__dot" aria-hidden="true" />
+            </NavLink>
+          ))}
         </nav>
 
-        <SidebarQueueCard />
-      </aside>
+        <div className="sidebar__spacer" />
 
-      <main className="shell__main">
-        {!isOnline && (
-          <p className="shell__offline" role="status" aria-live="polite">
-            Офлайн · локальний режим
+        {!online && (
+          <p className="sidebar__offline" role="status">
+            <Icon name="wifi" size={14} /> Офлайн — дані на пристрої
           </p>
         )}
+
+        <QueueCard />
+      </aside>
+
+      <main className="main">
         <Outlet />
       </main>
-
-      <nav className="shell__tabbar" aria-label="Нижня навігація">
-        {NAV.filter((item) => item.mobile).map((item) =>
-          item.to ? (
-            <NavLink
-              key={item.label}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) => `shell__tab${isActive ? ' is-active' : ''}`}
-            >
-              <NavIcon name={item.icon} size={20} />
-              {item.label}
-            </NavLink>
-          ) : (
-            <span key={item.label} className="shell__tab is-disabled" aria-disabled="true">
-              <NavIcon name={item.icon} size={20} />
-              {item.label}
-            </span>
-          ),
-        )}
-      </nav>
     </div>
   );
 }
