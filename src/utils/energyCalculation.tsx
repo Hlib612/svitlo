@@ -15,9 +15,14 @@ export function getCapacityInWh(capacity: number, unit: CapacityUnit): number {
 export function calculateRuntime(
   capacityWh: number,
   totalPower: number,
-  efficiency = 0.85
+  efficiency = 0.85,
 ): RuntimeResult {
-  if (totalPower <= 0 || capacityWh <= 0) {
+  if (
+    !Number.isFinite(capacityWh) ||
+    !Number.isFinite(totalPower) ||
+    totalPower <= 0 ||
+    capacityWh <= 0
+  ) {
     return { hours: 0, minutes: 0, totalMinutes: 0, isValid: false };
   }
 
@@ -27,6 +32,7 @@ export function calculateRuntime(
 
   return { hours, minutes, totalMinutes, isValid: true };
 }
+
 export function getLoadIndicator(totalPower: number): LoadIndicator {
   if (totalPower <= 15) {
     return {
@@ -49,8 +55,15 @@ export function getLoadIndicator(totalPower: number): LoadIndicator {
   };
 }
 
-function formatTime(isoOrMs: string | number): string {
-  return new Date(isoOrMs).toLocaleTimeString('uk-UA', {
+function parseSlotMs(value: string | number): number {
+  if (typeof value === 'number') return value;
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? Number.NaN : parsed;
+}
+
+function formatTime(ms: number, fallback: string): string {
+  if (!Number.isFinite(ms)) return fallback;
+  return new Date(ms).toLocaleTimeString('uk-UA', {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -58,24 +71,27 @@ function formatTime(isoOrMs: string | number): string {
 
 export function getOutageWindowForDay(
   daySlots: ScheduleSlot[],
-  referenceMs: number
+  referenceMs: number,
 ): OutageWindow | undefined {
   const outageSlots = daySlots
     .filter((slot) => !slot.light)
-    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    .sort((a, b) => parseSlotMs(a.start) - parseSlotMs(b.start));
 
   if (outageSlots.length === 0) return undefined;
 
-  const target =
-    outageSlots.find((slot) => Date.parse(slot.end) > referenceMs) ?? outageSlots[0];
+  const target = outageSlots.find((slot) => parseSlotMs(slot.end) > referenceMs) ?? outageSlots[0];
 
-  const startMs = Date.parse(target.start);
-  const endMs = Date.parse(target.end);
-  const durationMinutes = Math.max(1, Math.round((endMs - startMs) / 60_000));
+  const startMs = parseSlotMs(target.start);
+  const endMs = parseSlotMs(target.end);
+  const rawDiffMinutes =
+    Number.isFinite(startMs) && Number.isFinite(endMs)
+      ? Math.round((endMs - startMs) / 60_000)
+      : 60;
+  const durationMinutes = Math.max(1, rawDiffMinutes);
 
   return {
-    startLabel: formatTime(startMs),
-    endLabel: formatTime(endMs),
+    startLabel: formatTime(startMs, String(target.start)),
+    endLabel: formatTime(endMs, String(target.end)),
     durationMinutes,
   };
 }
@@ -83,7 +99,7 @@ export function getOutageWindowForDay(
 export function getOutageSummary(
   devices: Device[],
   runtime: RuntimeResult,
-  outage?: OutageWindow
+  outage?: OutageWindow,
 ): string {
   const active = devices.filter((d) => d.active);
   if (active.length === 0 || !runtime.isValid) {
