@@ -22,7 +22,7 @@ export default function ButtonsItem({ btn, setQueue, queueSelected }: ButtonsPro
     }
   };
 
-  
+
   return (
     <li>
       <button type="button" className={`${selected === true ? styles.btn__selected : styles.btn}`} onClick={() => label()}>
@@ -31,3 +31,9 @@ export default function ButtonsItem({ btn, setQueue, queueSelected }: ButtonsPro
     </li>
   );
 }
+
+
+
+
+
+
