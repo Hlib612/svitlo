@@ -1,9 +1,36 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Button, Input, Modal, Select, type SelectOption } from '@/components/ui';
-import { demoSlots, demoTasks } from '@/lib/demoSchedule';
-import { scheduleTasks, type ResourceTag, type ScheduleTask } from '@/lib/scheduler';
+import { demoSlots } from '@/lib/demoSchedule';
+import type { ResourceTag } from '@/lib/scheduler';
+import '@/features/dashboard/dashboard.css';
+import ScheduleCard from '@/features/dashboard/ScheduleCard';
+import { BellIcon, PinIcon, PlusIcon } from '@/features/dashboard/icons';
+import { QUEUE_LABEL } from '@/features/dashboard/config';
+import {
+  formatClock,
+  formatRange,
+  getPowerInfo,
+  lightMinutesInDay,
+  slotAfter,
+  startOfDay,
+} from '@/features/dashboard/power';
 
-const TASKS_STORAGE_KEY = 'svitlo-tasks';
+const CHECKLIST_STORAGE_KEY = 'svitlo-prepare-checklist';
+
+interface ChecklistItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+const DEFAULT_CHECKLIST: ChecklistItem[] = [
+  { id: 'powerbank', label: 'Зарядити павербанк', done: true },
+  { id: 'water', label: 'Набрати воду', done: true },
+  { id: 'phone', label: 'Зарядити телефон', done: true },
+  { id: 'offline', label: 'Завантажити офлайн', done: false },
+  { id: 'flashlight', label: 'Підготувати ліхтарик', done: false },
+];
 
 const PRIORITY_OPTIONS: SelectOption[] = [
   { value: '3', label: 'Високий' },
@@ -17,28 +44,26 @@ const RESOURCE_OPTIONS: SelectOption[] = [
   { value: 'none', label: 'Нічого' },
 ];
 
-function loadTasks(): ScheduleTask[] {
+function loadChecklist(): ChecklistItem[] {
   try {
-    const stored = localStorage.getItem(TASKS_STORAGE_KEY);
-    if (!stored) return demoTasks;
-    const parsed: unknown = JSON.parse(stored);
+    const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+    if (!raw) return DEFAULT_CHECKLIST;
+    const parsed: unknown = JSON.parse(raw);
     if (
       Array.isArray(parsed) &&
       parsed.every(
-        (task) =>
-          typeof task.id === 'string' &&
-          typeof task.title === 'string' &&
-          typeof task.durationMinutes === 'number' &&
-          typeof task.priority === 'number' &&
-          ['light', 'internet', 'none'].includes(task.tag),
+        (item) =>
+          typeof item.id === 'string' &&
+          typeof item.label === 'string' &&
+          typeof item.done === 'boolean',
       )
     ) {
-      return parsed as ScheduleTask[];
+      return parsed;
     }
   } catch {
-    return demoTasks;
+    return DEFAULT_CHECKLIST;
   }
-  return demoTasks;
+  return DEFAULT_CHECKLIST;
 }
 
 function formatTime(ms: number) {
@@ -48,18 +73,13 @@ function formatTime(ms: number) {
     .join(':');
 }
 
-function getPowerState(now: number) {
-  const slot = demoSlots.find(
-    (item) => Date.parse(item.start) <= now && Date.parse(item.end) > now,
-  );
-  const next = demoSlots.find((item) => Date.parse(item.start) > now);
-  return { on: slot?.light ?? true, next: next ?? demoSlots[0] };
-}
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export default function HomePage() {
   const [now, setNow] = useState(Date.now);
   const [dayOffset, setDayOffset] = useState(0);
-  const [tasks, setTasks] = useState<ScheduleTask[]>(loadTasks);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [checklist, setChecklist] = useState<ChecklistItem[]>(loadChecklist);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const [taskTitle, setTaskTitle] = useState('');
@@ -72,24 +92,33 @@ export default function HomePage() {
     'Notification' in window ? Notification.permission : 'denied',
   );
 
-  const schedule = useMemo(() => scheduleTasks(demoSlots, tasks, now), [now, tasks]);
   const selectedDate = new Date(now);
   selectedDate.setDate(selectedDate.getDate() + dayOffset);
   const selectedTime = selectedDate.getTime();
-  const power = getPowerState(selectedTime);
-  const msToChange = Math.max(0, Date.parse(power.next.start) - selectedTime);
-  const dayLabel =
-    dayOffset === 0
-      ? 'СЬОГОДНІ'
-      : dayOffset === -1
-        ? 'ВЧОРА'
-        : dayOffset === 1
-          ? 'ЗАВТРА'
-          : 'РОЗКЛАД';
+  const power = getPowerInfo(demoSlots, selectedTime);
+  const msToChange = power.next ? Math.max(0, Date.parse(power.next.start) - selectedTime) : 0;
 
-  const selectedDaySlots = demoSlots.filter(
-    (slot) => new Date(slot.start).toDateString() === selectedDate.toDateString(),
-  );
+  // Прогрес поточного стану (від початку слота до його зміни)
+  const windowStart = power.current ? Date.parse(power.current.start) : selectedTime;
+  const windowEnd = power.next ? Date.parse(power.next.start) : windowStart;
+  const progress =
+    windowEnd > windowStart
+      ? Math.min(1, Math.max(0, (selectedTime - windowStart) / (windowEnd - windowStart)))
+      : 0;
+
+  const outage = power.on ? slotAfter(demoSlots, selectedTime, false) : power.current;
+  const heroNote = power.on
+    ? outage
+      ? `Без світла ${formatRange(outage)}`
+      : 'Відключень не заплановано'
+    : power.next
+      ? `Світло з’явиться о ${formatClock(Date.parse(power.next.start))}`
+      : '';
+
+  const dayLabel =
+    dayOffset === 0 ? 'Сьогодні' : dayOffset === -1 ? 'Вчора' : dayOffset === 1 ? 'Завтра' : 'Обраний день';
+  const lightHours = Math.round(lightMinutesInDay(demoSlots, startOfDay(selectedTime)) / 60);
+  const completedChecklistCount = checklist.filter((item) => item.done).length;
 
   const syncClock = useCallback(() => setNow(Date.now()), []);
 
@@ -110,8 +139,8 @@ export default function HomePage() {
   }, [syncClock]);
 
   useEffect(() => {
-    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
-  }, [tasks]);
+    localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checklist));
+  }, [checklist]);
 
   useEffect(() => {
     const reminder = demoSlots.find((slot) => !slot.light && Date.parse(slot.start) - now > 0);
@@ -134,6 +163,12 @@ export default function HomePage() {
     syncClock();
   }
 
+  function toggleChecklistItem(id: string) {
+    setChecklist((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, done: !item.done } : item)),
+    );
+  }
+
   function resetForm() {
     setTaskTitle('');
     setTaskDuration(30);
@@ -142,237 +177,166 @@ export default function HomePage() {
     setAllowSplit(false);
   }
 
-  function createTask(event: FormEvent<HTMLFormElement>) {
+  function handleCreateTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const title = taskTitle.trim();
-    if (!title) return;
-
-    const newTask: ScheduleTask = {
-      id: crypto.randomUUID(),
-      title,
-      durationMinutes: Math.max(5, Math.round(taskDuration)),
-      priority: taskPriority,
-      tag: taskTag,
-      allowSplit,
-    };
-
-    setTasks((current) => [...current, newTask]);
     resetForm();
     setShowCreateModal(false);
   }
 
-  function deleteTask(taskId: string) {
-    setTasks((current) => current.filter((task) => task.id !== taskId));
-  }
-
-  const placementById = new Map(schedule.placements.map((item) => [item.taskId, item]));
+  const notifyLabel =
+    permission === 'granted'
+      ? 'Нагадування увімкнені'
+      : permission === 'denied'
+        ? 'Сповіщення вимкнені у браузері'
+        : 'Нагадати за 30 хв до вимкнення';
 
   return (
-    <div className="home-screen">
-      <section className="hero-panel" id="timer">
-        <div className="hero-topline">
-          <span className="brand-mark">ϟ</span>
-          <span className="eyebrow">СВІТЛОПЛАН · {dayLabel}</span>
-          <span className="live-dot" aria-label="Розклад оновлюється наживо" />
-        </div>
-
-        <div className="hero-greeting-row">
-          <p className="hero-greeting">
-            {new Intl.DateTimeFormat('uk-UA', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            }).format(selectedTime)}
+    <div className="dash">
+      {/* Верхня шапка */}
+      <header className="dash-head">
+        <div>
+          <p className="dash-head__meta">
+            <PinIcon />
+            {capitalize(
+              new Intl.DateTimeFormat('uk-UA', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              }).format(selectedTime),
+            )}{' '}
+            · Черга {QUEUE_LABEL}
           </p>
-          <div className="day-navigation" aria-label="Вибір дня">
-            <button
-              aria-label="Попередній день"
-              disabled={dayOffset <= -7}
-              onClick={() => setDayOffset((value) => Math.max(-7, value - 1))}
-              type="button"
-            >
-              &lt;
-            </button>
-            <button
-              aria-label="Наступний день"
-              disabled={dayOffset >= 7}
-              onClick={() => setDayOffset((value) => Math.min(7, value + 1))}
-              type="button"
-            >
-              &gt;
-            </button>
-          </div>
+          <h1 className="dash-head__title">Добрий день</h1>
         </div>
 
-        <h1>{power.on ? 'Світло є' : 'Світла немає'}</h1>
-        <p className="hero-subtitle">
-          {power.on ? 'Встигни зробити важливе' : 'Бережи заряд та відпочинь'}
-        </p>
-
-        <div className="countdown-card" aria-live="off">
-          <div className="countdown-heading">
-            <span className="countdown-icon">{power.on ? '◉' : '☼'}</span>
-            <span>{power.on ? 'До вимкнення' : 'До увімкнення'}</span>
-            <span className="countdown-pulse" />
-          </div>
-          <div className="countdown-time" aria-label={`${formatTime(msToChange)} до зміни стану`}>
-            {formatTime(msToChange)
-              .split(':')
-              .map((part, i) => (
-                <span className="time-part" key={i}>
-                  {part}
-                  {i < 2 && <i>:</i>}
-                </span>
-              ))}
-          </div>
-          <div className="time-labels">
-            <span>год</span>
-            <span>хв</span>
-            <span>сек</span>
-          </div>
-          <div className="next-slot">
-            <span>{power.on ? 'Вимкнення' : 'Увімкнення'}</span>
-            <strong>
-              {new Date(power.next.start).toLocaleTimeString('uk-UA', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </strong>
-          </div>
-        </div>
-
-        <div className="power-track">
-          <div className="power-track-title">
-            <span>Графік на {dayOffset === 0 ? 'сьогодні' : 'обраний день'}</span>
-            <span className="track-legends">
-              <span className="track-legend">
-                <i /> світло є
-              </span>
-              <span className="track-legend">
-                <i className="no-light-indicator" /> світла немає
-              </span>
+        <div className="dash-head__actions">
+          <label className="dash-search" aria-label="Пошук справ">
+            <span className="dash-search__icon" aria-hidden="true">
+              ✦
             </span>
-          </div>
-          <div className="track-bars" aria-label="Графік наявності світла">
-            {selectedDaySlots.map((slot) => {
-              const start = Date.parse(slot.start);
-              const end = Date.parse(slot.end);
-              const hours = (end - start) / 3_600_000;
-              const label = `${new Date(start).toLocaleTimeString('uk-UA', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}–${new Date(end).toLocaleTimeString('uk-UA', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}`;
-              return (
-                <span
-                  className={`track-segment ${slot.light ? 'is-light' : 'is-dark'}`}
-                  key={slot.id}
-                  style={{ flex: `${hours} 1 0%` }}
-                  title={`${label} · ${slot.light ? 'Світло є' : 'Світла немає'}`}
-                />
-              );
-            })}
-          </div>
-          <div className="track-hours">
-            <span>00</span>
-            <span>06</span>
-            <span>12</span>
-            <span>18</span>
-            <span>24</span>
-          </div>
-        </div>
-      </section>
+            <input
+              type="search"
+              placeholder="Пошук справ..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+          </label>
 
-      <section className="tasks-section" id="tasks">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">РОЗУМНЕ ПЛАНУВАННЯ</p>
-            <h2>Твої справи</h2>
-          </div>
           <button
-            className="icon-button"
             type="button"
-            aria-label="Додати справу"
-            onClick={() => setShowCreateModal(true)}
+            className={`dash-icon-btn${permission === 'granted' ? ' is-on' : ''}`}
+            aria-label={notifyLabel}
+            title={notifyLabel}
+            disabled={permission === 'denied'}
+            onClick={enableNotifications}
           >
-            ＋
+            <BellIcon />
+            {permission === 'granted' && <i className="dash-icon-btn__dot" />}
+          </button>
+
+          <button type="button" className="dash-primary" onClick={() => setShowCreateModal(true)}>
+            <PlusIcon size={14} /> Нова справа
           </button>
         </div>
+      </header>
 
-        <div className="task-list">
-          {tasks.map((task, index) => {
-            const placement = placementById.get(task.id);
-            const time = placement?.segments[0]?.start;
-            return (
-              <article className="task-card" key={task.id}>
-                <span className={`task-symbol symbol-${index % 3}`}>
-                  {['◷', '⌁', '▤'][index % 3]}
-                </span>
-                <div className="task-info">
-                  <strong>{task.title}</strong>
-                  <span>
-                    {task.durationMinutes} хв ·{' '}
-                    {task.tag === 'light'
-                      ? 'Потрібне світло'
-                      : task.tag === 'internet'
-                        ? 'Потрібен інтернет'
-                        : 'Без обмежень'}
-                  </span>
-                </div>
-                {placement?.status === 'unscheduled' ? (
-                  <span className="attention-chip">Потрібна увага</span>
-                ) : (
-                  <span className="task-time">
-                    {time
-                      ? new Date(time).toLocaleTimeString('uk-UA', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })
-                      : '—'}
-                  </span>
-                )}
+      {/* Верхній ряд: Таймер + Сьогодні */}
+      <div className="dash-top">
+        <section className="dash-hero" id="timer">
+          <span className={`dash-chip ${power.on ? 'is-on' : 'is-off'}`}>
+            <i />
+            {power.on ? 'Світло є' : 'Світла немає'}
+          </span>
+          <p className="dash-hero__label">{power.on ? 'Вимкнення через' : 'Увімкнення через'}</p>
+          <div className="dash-hero__row">
+            <div className="dash-timer" aria-label={`${formatTime(msToChange)} до зміни стану`}>
+              {formatTime(msToChange)}
+            </div>
+            {heroNote && <p className="dash-hero__note">{heroNote}</p>}
+          </div>
+          <div
+            className="dash-progress"
+            role="progressbar"
+            aria-label="Скільки минуло до зміни стану"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+          >
+            <span style={{ width: `${progress * 100}%` }} />
+          </div>
+        </section>
+
+        <aside className="dash-stats" aria-label={dayLabel}>
+          <h2 className="dash-stats__title">{dayLabel}</h2>
+          <dl>
+            <div>
+              <dt>зі світлом</dt>
+              <dd className="is-amber">{lightHours} год</dd>
+            </div>
+            <div>
+              <dt>у плані</dt>
+              <dd>0 справ</dd>
+            </div>
+            <div>
+              <dt>виконано</dt>
+              <dd className="is-green">0 / 0</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      {/* Середній ряд: Графік */}
+      <ScheduleCard
+        slots={demoSlots}
+        now={now}
+        dayOffset={dayOffset}
+        onDayOffsetChange={setDayOffset}
+      />
+
+      {/* Нижній ряд: Встигни до вимкнення (порожнє місце під таски) + Підготуйся */}
+      <div className="dash-bottom">
+        <section className="dash-tasks-col" aria-label="Встигни до вимкнення">
+          <div className="dash-tasks-col__head">
+            <h2 className="dash-tasks-col__title">Встигни до вимкнення</h2>
+            <Link to="/queue" className="dash-tasks-col__link">
+              Усі справи →
+            </Link>
+          </div>
+
+          {/* Порожній слот для підключення тасків */}
+          <div className="dash-tasks-slot" data-tasks-slot="empty" data-search={searchQuery} />
+        </section>
+
+        <aside className="dash-checklist" aria-label="Підготуйся">
+          <div className="dash-checklist__head">
+            <h2 className="dash-checklist__title">Підготуйся</h2>
+            <span className="dash-checklist__count">
+              <b>{completedChecklistCount}</b> / {checklist.length}
+            </span>
+          </div>
+
+          <ul className="dash-checklist__list">
+            {checklist.map((item) => (
+              <li key={item.id}>
                 <button
-                  aria-label={`Видалити справу: ${task.title}`}
-                  className="delete-task-button"
-                  onClick={() => deleteTask(task.id)}
-                  title="Видалити справу"
                   type="button"
+                  role="checkbox"
+                  aria-checked={item.done}
+                  className={`dash-check-item${item.done ? ' is-done' : ''}`}
+                  onClick={() => toggleChecklistItem(item.id)}
                 >
-                  ×
+                  <span className="dash-check-item__box" aria-hidden="true">
+                    {item.done ? '✓' : ''}
+                  </span>
+                  <span className="dash-check-item__label">{item.label}</span>
                 </button>
-              </article>
-            );
-          })}
-        </div>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
 
-        <div className="schedule-note">
-          <span>✦</span>
-          <p>
-            {schedule.placements.some((item) => item.status !== 'scheduled')
-              ? 'Деяким справам не вистачило часу — перевір пріоритети.'
-              : 'Справи підібрані під графік світла та інтернету.'}
-          </p>
-        </div>
-      </section>
-
-      <button
-        className={`notify-button ${permission === 'granted' ? 'enabled' : ''}`}
-        onClick={enableNotifications}
-        type="button"
-      >
-        <span className="bell-icon">♧</span>
-        <span>
-          {permission === 'granted'
-            ? 'Нагадування увімкнені'
-            : permission === 'denied'
-              ? 'Сповіщення вимкнені у браузері'
-              : 'Нагадати за 30 хв до вимкнення'}
-        </span>
-        <span className="button-arrow">{permission === 'granted' ? '✓' : '→'}</span>
-      </button>
-
+      {/* Модальне вікно «Нова справа» */}
       <Modal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
@@ -390,7 +354,7 @@ export default function HomePage() {
       >
         <form
           id="create-task-modal-form"
-          onSubmit={createTask}
+          onSubmit={handleCreateTask}
           style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
         >
           <Input
