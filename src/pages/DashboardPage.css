@@ -1,0 +1,132 @@
+/* Figma: D1 · Дашборд */
+
+.dash-row {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.dash-row--top {
+  align-items: flex-start;
+}
+
+.dash-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---------- Таймер ---------- */
+.dash-timer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 30px 32px;
+}
+
+.dash-timer__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+}
+
+.dash-timer__value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 76px;
+  line-height: 80px;
+  letter-spacing: -1px;
+  color: var(--amber-300);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Сьогодні ---------- */
+.dash-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex-shrink: 0;
+  width: 360px;
+  padding: 24px;
+}
+
+.dash-stats__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.dash-stats__row strong {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 22px;
+}
+
+/* ---------- Графік ---------- */
+.dash-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+
+.dash-schedule__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---------- Справи ---------- */
+.dash-tasks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dash-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px;
+}
+
+.dash-empty .btn {
+  margin-top: 8px;
+}
+
+/* ---------- Чекліст ---------- */
+.dash-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+  width: 360px;
+  padding: 24px;
+}
+
+.dash-checklist__more {
+  align-self: flex-start;
+  padding-top: 4px;
+}
+
+@media (max-width: 1240px) {
+  .dash-stats,
+  .dash-checklist {
+    width: 320px;
+  }
+
+  .dash-timer__value {
+    font-size: 64px;
+    line-height: 68px;
+  }
+}

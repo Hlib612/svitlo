@@ -1,0 +1,155 @@
+/* Figma: D4 · Підготуйся */
+
+.prep-progress {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 28px 32px;
+}
+
+.prep-progress__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.prep-progress__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 44px;
+  letter-spacing: -0.5px;
+}
+
+.c-amber-500 {
+  color: var(--amber-500);
+}
+
+/* Кільце відсотків (Figma: Percent — 140px, обвідка 8px) */
+.prep-ring {
+  --pct: 0%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: conic-gradient(var(--amber-500) var(--pct), var(--bg-surface-2) 0);
+}
+
+.prep-ring::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+}
+
+.prep-ring span {
+  position: relative;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 34px;
+}
+
+/* ---------- Списки ---------- */
+.prep-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.prep-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+}
+
+.prep-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prep-list__add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.prep-list__add:hover {
+  background: var(--bg-surface-2);
+  color: var(--amber-300);
+}
+
+.prep-list__empty {
+  padding: 14px 0;
+}
+
+.prep-add {
+  display: flex;
+  gap: 10px;
+}
+
+.prep-add .field__input {
+  height: 52px;
+}
+
+.prep-add .btn {
+  height: 52px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+/* ---------- Шаблони ---------- */
+.prep-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prep-templates__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prep-templates__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.template-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 12px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  font-size: 15px;
+  line-height: 22px;
+  transition: border-color 0.15s ease;
+}
+
+.template-chip .icon {
+  color: var(--amber-300);
+}
+
+.template-chip:hover {
+  border-color: var(--amber-700);
+}
