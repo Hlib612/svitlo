@@ -1,75 +1,153 @@
-# React + TypeScript + Vite
+<div align="center">
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# ⚡ Світлоплан
 
-Currently, two official plugins are available:
+### Світло за графіком. Справи за планом.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Вебзастосунок, який допомагає спланувати день під час відключень електроенергії.
 
-## React Compiler
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?logo=pwa&logoColor=white)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+[**Відкрити застосунок →**](https://Hlib612.github.io/svitlo/)
 
-## Expanding the ESLint configuration
+<img src="docs/screenshots/home.png" alt="Головна сторінка" width="100%">
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+</div>
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 📖 Зміст
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- [Про проєкт](#-про-проєкт)
+- [Можливості](#-можливості)
+- [Скриншоти](#-скриншоти)
+- [Як це працює](#-як-це-працює)
+- [Технології](#-технології)
+- [Запуск](#-запуск)
+- [Структура](#-структура-проєкту)
+- [Команда](#-команда)
+- [Дизайн](#-дизайн)
+- [Плани](#-плани)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 💡 Про проєкт
 
+Коли світло вимикають за графіком, важливо знати, що встигнути зараз, а що відкласти. **Світлоплан** показує вікна зі світлом і розкладає в них справи, яким потрібні електрика чи інтернет.
+
+> [!NOTE]
+> Це навчальний проєкт. Графік відключень демонстраційний (`src/data/rolling-schedule.json`), а не офіційні дані оператора, і поки однаковий для всіх черг.
+
+## ✨ Можливості
+
+| | Функція | Опис |
+|---|---|---|
+| ⏱️ | **Таймер** | Відлік до зміни стану світла |
+| 📊 | **Графік** | Шкала доби з перемикачем «День / Тиждень» |
+| ✅ | **Розумні справи** | Автопідбір часу з урахуванням пріоритету, тривалості та потреби у світлі чи інтернеті |
+| 🔋 | **Енергія** | Розрахунок, на скільки вистачить павербанка для ваших пристроїв |
+| 🎒 | **Підготовка** | Чеклісти та шаблони перед відключенням |
+| 🔔 | **Нагадування** | Сповіщення за 30 хвилин до вимкнення, поки застосунок відкритий |
+| 🎨 | **Теми** | Бурштин, мідь і світла |
+| 🔒 | **Приватність** | Без реєстрації: дані зберігаються у `localStorage` |
+
+## 🖼️ Скриншоти
+
+### Лендінг
+<img src="docs/screenshots/landing.png" alt="Лендінг" width="100%">
+
+| Вибір черги | Справи |
+|---|---|
+| ![Онбординг](docs/screenshots/onboarding.png) | ![Справи](docs/screenshots/tasks.png) |
+| **Енергія** | **Підготовка** |
+| ![Енергія](docs/screenshots/energy.png) | ![Підготовка](docs/screenshots/prepare.png) |
+
+### Налаштування
+<img src="docs/screenshots/settings.png" alt="Налаштування" width="100%">
+
+## ⚙️ Як це працює
+
+```mermaid
+flowchart LR
+    A[Графік JSON] --> C[Планувальник]
+    B[Ваші справи] --> C
+    C --> D[Головна]
+    C --> E[Список справ]
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Планувальник (`src/lib/scheduler.ts`) спочатку бере справи з вищим пріоритетом, шукає для них сумісні вікна й уникає накладань між автоматично запланованими справами.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🛠️ Технології
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **React 19** і **TypeScript**
+- **Vite** та **vite-plugin-pwa**
+- **React Router 6**
+- **CSS** з дизайн-токенами
+- **ESLint**, **Prettier**, **Husky**
+- **Node test runner** для тестів планувальника
 
+## 🚀 Запуск
+
+Потрібен Node.js, бажано свіжа версія 22 або новіша.
+
+```bash
+git clone https://github.com/Hlib612/svitlo.git
+cd svitlo
+npm install
+npm run dev
 ```
+
+| Команда | Дія |
+|---|---|
+| `npm run dev` | Локальний сервер |
+| `npm run build` | Збірка для продакшну |
+| `npm run preview` | Перегляд збірки |
+| `npm test` | Тести планувальника |
+| `npm run lint` | Перевірка коду |
+| `npm run deploy` | Публікація на GitHub Pages |
+
+## 📁 Структура проєкту
+
+```text
+src/
+├── components/   # Layout, Topbar, графік, UI-елементи
+├── context/      # Стан справ
+├── data/         # Демонстраційний графік
+├── lib/          # Планувальник, стан світла, налаштування
+├── pages/        # Сторінки
+├── router/       # Маршрути
+├── styles/       # Дизайн-токени
+├── types/        # Типи
+└── utils/        # Розрахунки енергії
+```
+
+## 👥 Команда
+
+| Учасник | Зона відповідальності |
+|---|---|
+| **Гліб Малонос** | Головна сторінка: таймлайн дня і тижня |
+| **Тимофій Снісар** | Алгоритм розподілу справ і головний таймер |
+| **Сергій Леушкін** | Список справ, додавання та редагування |
+| **Кирило Каптелий** | Онбординг і вибір черги |
+| **Ілля** | Налаштування, шеринг і резервні копії |
+| **Соня** | Калькулятор енергії |
+| **Кіра** | Чекліст «Підготуйся» |
+| **Макс** | UI-Kit, навігація та PWA |
+
+**Ментор:** Danil Dymytrov. Академія **GoITeens**.
+
+## 🎨 Дизайн
+
+[Макет у Figma: UI Kit і екрани](https://www.figma.com/design/2WqGYwpPDdtYNY3PH3wNj6/%D0%A1%D0%B2%D1%96%D1%82%D0%BB%D0%BE%D0%BF%D0%BB%D0%B0%D0%BD-%E2%80%94-UI-Kit---Screens?node-id=13-832)
+
+## 🗺️ Плани
+
+- [ ] Реальні графіки для кожної черги
+- [ ] Повноцінна мобільна адаптація
+- [ ] Сповіщення при закритому застосунку
+- [ ] Англійська мова
+
+<div align="center">
+
+Зроблено з 💛
+
+</div>
